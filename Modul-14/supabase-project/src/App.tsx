@@ -61,6 +61,11 @@ function App() {
     fetchData();
     console.log(data);
   }
+  async function fetchData1() {
+    const response = await supabase.from("Car").select("model, User!inner (Name)").filter("User.id", "eq", 3);
+
+    console.log(response);
+  }
 
   return (
     <div>
@@ -69,6 +74,7 @@ function App() {
       <button onClick={deleteData}>delete</button>
       <button onClick={updateData}>update</button>
       <button onClick={upsertData}>upsert</button>
+      <button onClick={fetchData1}>get user</button>
 
       <h1>Meine Supabase-Daten</h1>
 

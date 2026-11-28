@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      Car: {
+        Row: {
+          color: string | null
+          created_at: string
+          id: number
+          model: string | null
+          "user-id": number | null
+          year: number | null
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          id?: number
+          model?: string | null
+          "user-id"?: number | null
+          year?: number | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          id?: number
+          model?: string | null
+          "user-id"?: number | null
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Car_user-id_fkey"
+            columns: ["user-id"]
+            isOneToOne: false
+            referencedRelation: "User"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           category: string
@@ -73,6 +108,24 @@ export type Database = {
           name?: string
           TestArray?: Json[] | null
           TestObject?: Json | null
+        }
+        Relationships: []
+      }
+      User: {
+        Row: {
+          created_at: string
+          id: number
+          Name: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          Name?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          Name?: string | null
         }
         Relationships: []
       }
