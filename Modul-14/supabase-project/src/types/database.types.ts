@@ -49,6 +49,56 @@ export type Database = {
           },
         ]
       }
+      Kurs: {
+        Row: {
+          created_at: string
+          kursnr: number
+          lehrer: number | null
+          name: string | null
+        }
+        Insert: {
+          created_at?: string
+          kursnr?: number
+          lehrer?: number | null
+          name?: string | null
+        }
+        Update: {
+          created_at?: string
+          kursnr?: number
+          lehrer?: number | null
+          name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Kurs_lehrer_fkey"
+            columns: ["lehrer"]
+            isOneToOne: false
+            referencedRelation: "Lehrer"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      Lehrer: {
+        Row: {
+          created_at: string
+          id: number
+          nachname: string | null
+          vorname: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          nachname?: string | null
+          vorname?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          nachname?: string | null
+          vorname?: string | null
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category: string
@@ -78,6 +128,63 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "test-demo"
             referencedColumns: ["category"]
+          },
+        ]
+      }
+      Schüler: {
+        Row: {
+          created_at: string
+          nachname: string | null
+          schülernr: number
+          vorname: string | null
+        }
+        Insert: {
+          created_at?: string
+          nachname?: string | null
+          schülernr?: number
+          vorname?: string | null
+        }
+        Update: {
+          created_at?: string
+          nachname?: string | null
+          schülernr?: number
+          vorname?: string | null
+        }
+        Relationships: []
+      }
+      Schüler_Kurs: {
+        Row: {
+          created_at: string
+          kursnr: number
+          note: number | null
+          schülernr: number
+        }
+        Insert: {
+          created_at?: string
+          kursnr?: number
+          note?: number | null
+          schülernr?: number
+        }
+        Update: {
+          created_at?: string
+          kursnr?: number
+          note?: number | null
+          schülernr?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Schüler_Kurs_kursnr_fkey"
+            columns: ["kursnr"]
+            isOneToOne: false
+            referencedRelation: "Kurs"
+            referencedColumns: ["kursnr"]
+          },
+          {
+            foreignKeyName: "Schüler_Kurs_schülernr_fkey"
+            columns: ["schülernr"]
+            isOneToOne: false
+            referencedRelation: "Schüler"
+            referencedColumns: ["schülernr"]
           },
         ]
       }

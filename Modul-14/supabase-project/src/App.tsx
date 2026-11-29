@@ -4,7 +4,6 @@ import type { Database } from "./types/database.types";
 import { useState } from "react";
 
 type Demo = Database["public"]["Tables"]["test-demo"]["Row"];
-type Object = { userId: number } | null;
 
 export const supabase = createClient<Database>(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_TOKEN);
 
@@ -14,6 +13,7 @@ function App() {
   const [error, setError] = useState<string | null>(null);
 
   async function fetchData() {
+    fetchNToM();
     const { data, error } = await supabase.from("test-demo").select("*");
 
     if (error) {
@@ -65,6 +65,11 @@ function App() {
     const response = await supabase.from("Car").select("model, User!inner (Name)").filter("User.id", "eq", 3);
 
     console.log(response);
+  }
+
+  async function fetchNToM() {
+    const { data, error } = await supabase.from("Schüler").select("vorname,nachname,schülernr, Kurs(name), Schüler_Kurs(note)");
+    console.log(data, error);
   }
 
   return (
