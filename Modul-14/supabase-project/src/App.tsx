@@ -70,6 +70,7 @@ function App() {
   async function fetchNToM() {
     const { data, error } = await supabase.from("Schüler").select("vorname,nachname,schülernr, Kurs(name), Schüler_Kurs(note)");
     console.log(data, error);
+    console.log(data);
   }
 
   return (
