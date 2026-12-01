@@ -68,9 +68,12 @@ function App() {
   }
 
   async function fetchNToM() {
-    const { data, error } = await supabase.from("Schüler").select("vorname,nachname,schülernr, Kurs(name), Schüler_Kurs(note)");
+    // const { data, error } = await supabase.from("Schüler").select("vorname,nachname,schülernr, Kurs(name), Schüler_Kurs(note)");
+    // console.log(data, error);
+
+    const { data, error } = await supabase.from("Schüler_Kurs").select("note,kursnr,schülernr, Schüler(vorname),Kurs(name,Lehrer(vorname))");
+    // const { data, error } = await supabase.from("Kurs").select("kursnr,name,lehrer,Lehrer(id,vorname)");
     console.log(data, error);
-    console.log(data);
   }
 
   return (
