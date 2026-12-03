@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./types/database.types";
+import { Button } from "../@/components/ui/button";
 const supabase = createClient<Database>(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_TOKEN);
 type Demo = Database["public"]["Tables"]["test-demo"]["Row"];
 function App() {
@@ -16,8 +17,13 @@ function App() {
     }
     void fetchData();
   }, []);
-  if (loading) return <p>Lade Daten...</p>;
+  if (loading) return <p className="text-4xl">Lade Daten...</p>;
   if (error) return <p>Fehler: {error}</p>;
-  return <pre>{JSON.stringify(data, null, 2)}</pre>;
+  return (
+    <pre className="text-xl text-red-300">
+      {JSON.stringify(data, null, 2)}
+      <Button>hallo</Button>
+    </pre>
+  );
 }
 export default App;
