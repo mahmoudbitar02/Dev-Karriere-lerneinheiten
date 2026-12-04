@@ -18,15 +18,18 @@ export type Database = {
         Row: {
           created_at: string
           id: number
+          name: string | null
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
+          name?: string | null
         }
         Update: {
           created_at?: string
           id?: number
+          name?: string | null
         }
         Relationships: []
       }
