@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "./lib/supabase";
 import type { Database } from "./types/database.types";
 
-const supabase = createClient<Database>(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_TOKEN);
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Login from "@/pages/Login";
+import Images from "@/pages/Images";
+
 type Demo = Database["public"]["Tables"]["test-demo"]["Row"];
 function App() {
   const [data, setData] = useState<Demo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
     async function fetchData() {
       const { data, error } = await supabase.from("test-demo").select("*");
@@ -21,6 +25,12 @@ function App() {
   if (error) return <p>Fehler: {error}</p>;
   return (
     <>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/images" element={<Images />} />
+        </Routes>
+      </BrowserRouter>
       <h1 className="text-red-300">Meine Supabase-Daten</h1>
 
       <table>
