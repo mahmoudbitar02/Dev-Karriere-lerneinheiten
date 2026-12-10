@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "../../@/components/ui/button";
 import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { supabase, uploadFile } from "../lib/supabase";
+import { Input } from "../../@/components/ui/input";
 
 import type { Database } from "../types/database.types";
 
@@ -12,6 +13,7 @@ function Images() {
   const [data, setData] = useState<Demo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
 
   useEffect(() => {
     async function fetchData() {
@@ -32,10 +34,31 @@ function Images() {
     navigate("/");
   }
 
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    console.log(event.target.files);
+    if (event.target.files && event.target.files.length > 0) {
+      setFile(event.target.files[0]);
+    }
+  }
+
+  function handleUpload() {
+    console.log("Upload clicked");
+
+    if (file) {
+      uploadFile(file);
+    }
+  }
+
   return (
     <>
       <div className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
         <h1>Bilder</h1>
+        <div>
+          <Input type="file" accept="image/*" onChange={handleFileChange} placeholder="Bild auswählen" />
+          <Button disabled={!file} onClick={handleUpload}>
+            Hochladen
+          </Button>
+        </div>
         <Button onClick={handleLogout}>Abmelden</Button>
       </div>
 
