@@ -15,10 +15,11 @@ function Login() {
     setLoading(true);
     setError(null);
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
+    console.log(data);
 
     if (error) {
       setError(error.message);
