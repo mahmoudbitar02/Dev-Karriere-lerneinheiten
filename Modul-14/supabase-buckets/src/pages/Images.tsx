@@ -1,8 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "../../@/components/ui/button";
 import { useEffect, useState } from "react";
-import { supabase, uploadFile } from "../lib/supabase";
+import { fetchFiles, supabase, uploadFile } from "../lib/supabase";
 import { Input } from "../../@/components/ui/input";
+
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../../@/components/ui/dialog";
 
 import type { Database } from "../types/database.types";
 
@@ -14,6 +16,13 @@ function Images() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [pictureUrls, setPictureUrls] = useState<string[]>([]);
+
+  async function fetchPictures() {
+    const fileurls = await fetchFiles();
+
+    setPictureUrls(fileurls);
+  }
 
   useEffect(() => {
     async function fetchData() {
@@ -24,6 +33,7 @@ function Images() {
       setLoading(false);
     }
     fetchData();
+    fetchPictures();
   }, []);
 
   if (loading) return <p className="text-4xl">Lade Daten...</p>;
@@ -45,7 +55,14 @@ function Images() {
     console.log("Upload clicked");
 
     if (file) {
-      uploadFile(file);
+      uploadFile(file)
+        .then(() => {
+          fetchPictures();
+          setFile(null);
+        })
+        .catch((error) => {
+          console.error("Error uploading file:", error);
+        });
     }
   }
 
@@ -59,7 +76,14 @@ function Images() {
             Hochladen
           </Button>
         </div>
-        <Button onClick={handleLogout}>Abmelden</Button>
+        {pictureUrls.map((url, key) => (
+          <div key={key}>
+            <img src={`${url}`} alt={url} />
+          </div>
+        ))}
+        <Button variant="default" onClick={handleLogout}>
+          Abmelden
+        </Button>
       </div>
 
       <div>
@@ -85,6 +109,18 @@ function Images() {
           </tbody>
         </table>
       </div>
+
+      <Dialog>
+        <DialogTrigger>Open</DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Are you absolutely sure?</DialogTitle>
+            <DialogDescription>
+              This action cannot be undone. This will permanently delete your account and remove your data from our servers.
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
