@@ -1,7 +1,19 @@
 import type { Board } from "../types/board.type";
+import supabase from "./db";
 
 const LOCAL_STORAGE_BOARDS_KEY = "boards";
-export function getBoards(): Board[] {
+
+export async function getBoards(): Promise<Board[]> {
+  const { data: boards, error } = await supabase.from("boards").select("*,tasks(*)");
+  if (error) {
+    console.error("Error fetching boards:", error);
+    return [];
+  }
+  console.log("Fetched boards:", boards);
+  return boards;
+}
+
+export function getBoardsFromLocalStorage(): Board[] {
   const boardsStringified = localStorage.getItem(LOCAL_STORAGE_BOARDS_KEY) ?? "";
   if (boardsStringified) {
     const boards: Board[] = JSON.parse(boardsStringified) ?? [];

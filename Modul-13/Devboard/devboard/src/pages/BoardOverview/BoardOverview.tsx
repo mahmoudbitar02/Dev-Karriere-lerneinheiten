@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import BoardCard from "./components/BoardCard";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { Board } from "@/types/board.type";
 import { Plus } from "lucide-react";
 import { useReducer } from "react";
@@ -19,9 +19,18 @@ import {
 import { Input } from "@/components/ui/input";
 
 function BoardOverview() {
-  const [board, boardDispatch] = useReducer(useBoardOverviewReducer, [], getBoards);
+  const [board, boardDispatch] = useReducer(useBoardOverviewReducer, []);
 
   const [boardNameInput, setBoardNameInput] = useState("Neues Board");
+
+  async function fetchBoards() {
+    const boards = await getBoards();
+    boardDispatch({ type: "SET", data: boards });
+  }
+
+  useEffect(() => {
+    fetchBoards();
+  }, []);
 
   function handleAddNewBoard() {
     const newBoard: Board = {
