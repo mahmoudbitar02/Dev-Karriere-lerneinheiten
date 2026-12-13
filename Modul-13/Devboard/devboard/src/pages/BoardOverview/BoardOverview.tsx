@@ -5,7 +5,7 @@ import type { Board } from "@/types/board.type";
 import { Plus } from "lucide-react";
 import { useReducer } from "react";
 import useBoardOverviewReducer from "@/hooks/boardsOverviewReduser";
-import { getBoards, insertBoard } from "@/lib/api";
+import { deleteBoard, getBoards, insertBoard } from "@/lib/api";
 import {
   Dialog,
   DialogContent,
@@ -47,7 +47,12 @@ function BoardOverview() {
   }
 
   function handleDeleteBoard(id: string) {
-    boardDispatch({ type: "DELETE", data: { id, title: "", tasks: [] } });
+    try {
+      deleteBoard(id);
+      boardDispatch({ type: "DELETE", data: { id, title: "", tasks: [], created_at: "" } });
+    } catch (error) {
+      console.error("Error deleting board:", error);
+    }
   }
   return (
     <>

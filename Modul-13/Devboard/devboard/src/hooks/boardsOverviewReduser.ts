@@ -1,4 +1,3 @@
-import { saveBoards } from "@/lib/api";
 import type { Board } from "@/types/board.type";
 
 type BoardsOverviewState = Board[];
@@ -19,7 +18,6 @@ export default function useBoardOverviewReducer(prevState: BoardsOverviewState, 
     }
     case "DELETE":
       newState = prevState.filter((board) => board.id !== action.data.id);
-      saveBoards(newState);
       break;
 
     case "SET":
