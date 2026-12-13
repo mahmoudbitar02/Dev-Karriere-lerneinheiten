@@ -5,7 +5,7 @@ import type { Board } from "@/types/board.type";
 import { Plus } from "lucide-react";
 import { useReducer } from "react";
 import useBoardOverviewReducer from "@/hooks/boardsOverviewReduser";
-import { getBoards } from "@/lib/api";
+import { getBoards, insertBoard } from "@/lib/api";
 import {
   Dialog,
   DialogContent,
@@ -32,15 +32,18 @@ function BoardOverview() {
     fetchBoards();
   }, []);
 
-  function handleAddNewBoard() {
+  async function handleAddNewBoard() {
     const newBoard: Board = {
-      id: String(Math.random()),
+      id: "",
+      created_at: new Date().toISOString(),
       title: boardNameInput,
       tasks: [],
     };
-
-    boardDispatch({ type: "ADD", data: newBoard });
-    setBoardNameInput("");
+    const insertedBoard = await insertBoard(newBoard);
+    if (insertedBoard) {
+      boardDispatch({ type: "ADD", data: insertedBoard });
+      setBoardNameInput("");
+    }
   }
 
   function handleDeleteBoard(id: string) {

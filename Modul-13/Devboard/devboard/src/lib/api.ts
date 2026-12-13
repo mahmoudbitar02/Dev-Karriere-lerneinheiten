@@ -36,3 +36,12 @@ export function saveBoard(board: Board): void {
   const updatedBoards = boards.map((b) => (b.id === board.id ? board : b));
   saveBoards(updatedBoards);
 }
+
+export async function insertBoard(board: Board): Promise<Board | null> {
+  const { data, error } = await supabase.from("boards").insert({ title: board.title, created_at: board.created_at }).select("*,tasks(*)").single();
+  if (error) {
+    console.error("Error inserting board:", error);
+    return null;
+  }
+  return data;
+}

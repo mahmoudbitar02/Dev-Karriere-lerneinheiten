@@ -1,5 +1,5 @@
-import type { Board } from "@/types/board.type";
 import { saveBoards } from "@/lib/api";
+import type { Board } from "@/types/board.type";
 
 type BoardsOverviewState = Board[];
 
@@ -15,8 +15,6 @@ export default function useBoardOverviewReducer(prevState: BoardsOverviewState, 
   switch (action.type) {
     case "ADD": {
       newState = [...prevState, action.data];
-      saveBoards(newState);
-
       break;
     }
     case "DELETE":
