@@ -6,7 +6,7 @@ import { Link, useParams } from "react-router-dom";
 import BoardColumn from "./components/BoardColumn";
 import type { Board, Task, UpdateBoard } from "@/types/board.type";
 import { useReducer } from "react";
-import { getBoardById, updateBoard } from "@/lib/api";
+import { getBoardById, insertTask, updateBoard } from "@/lib/api";
 import { useBoardDetailReducer } from "@/hooks/boardDetailReducer";
 import TaskDialog from "./components/TaskDialog";
 
@@ -32,8 +32,15 @@ function BoardDetail() {
     return <div>Loading...</div>;
   }
 
-  function handleAddTask(task: Task) {
-    dispatchBoard({ type: "ADD_TASK", data: task });
+  async function handleAddTask(task: Task) {
+    try {
+      const insertedTask = await insertTask({ ...task, boardid: board?.id ?? "" });
+      if (insertedTask) {
+        dispatchBoard({ type: "ADD_TASK", data: insertedTask });
+      }
+    } catch (error) {
+      console.error("Error adding task:", error);
+    }
   }
 
   function handleDeleteTask(task: Task) {

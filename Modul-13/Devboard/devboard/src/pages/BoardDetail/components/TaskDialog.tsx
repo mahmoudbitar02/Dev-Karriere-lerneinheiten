@@ -5,7 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { Task } from "@/types/board.type";
+import type { CreateTask, Task } from "@/types/board.type";
 import { Button } from "@/components/ui/button";
 import { ChevronDownIcon } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,7 +21,7 @@ function TaskDialog({
 }: {
   open: boolean;
   handleOpenChange: (open: boolean) => void;
-  onSubmitUpdate: (task: Task) => void;
+  onSubmitUpdate: (task: CreateTask) => void;
   title: string;
   description: string;
   task: Task;
@@ -31,15 +31,16 @@ function TaskDialog({
   const [taskDescription, setTaskDescription] = useState<string>(task.description ?? "");
   const [selectedPerson, setSelectedPerson] = useState<string>(task.assignedTo ?? " ");
 
-  const [date, setDate] = useState<Date | undefined>(task.deadLine ? new Date(task.deadLine) : undefined);
+  const [date, setDate] = useState<Date | undefined>(task.deadline ? new Date(task.deadline) : undefined);
 
   function handleSubmitUpdate() {
-    const updatedTask: Task = {
-      ...task,
+    const updatedTask: CreateTask = {
       title: taskTitle,
       description: taskDescription,
       assignedTo: selectedPerson,
-      deadLine: date?.toISOString(),
+      deadline: date?.toISOString() ?? "",
+      column: task.column,
+      boardid: "",
     };
     onSubmitUpdate(updatedTask);
   }
