@@ -1,12 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Check, Pencil, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import BoardColumn from "./components/BoardColumn";
-import type { Task } from "@/types/board.type";
+import type { Board, Task, UpdateBoard } from "@/types/board.type";
 import { useReducer } from "react";
-import { getBoardById } from "@/lib/api";
+import { getBoardById, updateBoard } from "@/lib/api";
 import { useBoardDetailReducer } from "@/hooks/boardDetailReducer";
 import TaskDialog from "./components/TaskDialog";
 
@@ -15,15 +15,22 @@ function BoardDetail() {
   const { id } = useParams();
   const [isEditBoardName, setIsEditBoardName] = useState(false);
   const [boardName, setBoardName] = useState("");
-  const boardFromLocalStorage = getBoardById(id ?? "") ?? {
-    id: "",
-    title: "",
-    tasks: [],
-  };
+  const [board, dispatchBoard] = useReducer(useBoardDetailReducer, undefined);
+
+  async function fetchBoard() {
+    const board = await getBoardById(id ?? "");
+    dispatchBoard({ type: "SET_BOARD", data: board });
+  }
+
+  useEffect(() => {
+    fetchBoard();
+  }, []);
+
   const [isEditTaskDialogOpen, setIsEditTaskDialogOpen] = useState(false);
   const [editTask, setEditTask] = useState<Task | undefined>();
-
-  const [board, dispatchBoard] = useReducer(useBoardDetailReducer, boardFromLocalStorage);
+  if (!board) {
+    return <div>Loading...</div>;
+  }
 
   function handleAddTask(task: Task) {
     dispatchBoard({ type: "ADD_TASK", data: task });
@@ -51,9 +58,13 @@ function BoardDetail() {
     setBoardName(board.title);
   }
 
-  function handleSubmitEditBoardTitle() {
-    dispatchBoard({ type: "UPDATE_BOARD_NAME", data: boardName });
-    setIsEditBoardName(false);
+  async function handleSubmitEditBoardTitle() {
+    if (!board) return;
+    const updatedBoard = await updateBoard(board.id, { title: boardName });
+    if (updatedBoard) {
+      dispatchBoard({ type: "UPDATE_BOARD_NAME", data: boardName });
+      setIsEditBoardName(false);
+    }
   }
 
   function renderBoardDetailHeader() {
@@ -80,6 +91,7 @@ function BoardDetail() {
       );
     }
   }
+
   return (
     <div className="container">
       <div className="flex flex-row gap-2 items-center">

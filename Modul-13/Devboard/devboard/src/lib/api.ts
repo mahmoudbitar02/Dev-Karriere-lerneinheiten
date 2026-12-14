@@ -1,4 +1,4 @@
-import type { Board } from "../types/board.type";
+import type { Board, UpdateBoard } from "../types/board.type";
 import supabase from "./db";
 
 const LOCAL_STORAGE_BOARDS_KEY = "boards";
@@ -22,9 +22,13 @@ export function getBoardsFromLocalStorage(): Board[] {
   return [];
 }
 
-export function getBoardById(id: string): Board | undefined {
-  const boards = getBoards();
-  return boards.find((board) => board.id === id);
+export async function getBoardById(id: string): Promise<Board | undefined> {
+  const { data: board, error } = await supabase.from("boards").select("*,tasks(*)").eq("id", id).single();
+  if (error) {
+    console.error("Error fetching board:", error);
+    return undefined;
+  }
+  return board;
 }
 
 export function saveBoards(boards: Board[]): void {
@@ -37,6 +41,15 @@ export function saveBoard(board: Board): void {
   saveBoards(updatedBoards);
 }
 
+export async function insertBoard(board: Board): Promise<Board | null> {
+  const { data, error } = await supabase.from("boards").insert({ title: board.title, created_at: board.created_at }).select("*,tasks(*)").single();
+  if (error) {
+    console.error("Error inserting board:", error);
+    return null;
+  }
+  return data;
+}
+
 export async function deleteBoard(id: string): Promise<void> {
   const { error } = await supabase.from("boards").delete().eq("id", id);
   if (error) {
@@ -45,10 +58,10 @@ export async function deleteBoard(id: string): Promise<void> {
   }
 }
 
-export async function insertBoard(board: Board): Promise<Board | null> {
-  const { data, error } = await supabase.from("boards").insert({ title: board.title, created_at: board.created_at }).select("*,tasks(*)").single();
+export async function updateBoard(id: string, board: UpdateBoard): Promise<Board | null> {
+  const { data, error } = await supabase.from("boards").update(board).eq("id", id).select("*,tasks(*)").single();
   if (error) {
-    console.error("Error inserting board:", error);
+    console.error("Error updating board:", error);
     return null;
   }
   return data;

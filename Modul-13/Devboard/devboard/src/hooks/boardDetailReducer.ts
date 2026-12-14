@@ -20,12 +20,20 @@ type BoardDetailAction =
         id: String;
         newColumn: "ToDo" | "Progress" | "Done";
       };
+    }
+  | {
+      type: "SET_BOARD";
+      data: Board | undefined;
     };
 
-export function useBoardDetailReducer(prevState: Board, action: BoardDetailAction) {
+export function useBoardDetailReducer(prevState: Board | undefined, action: BoardDetailAction) {
   let newState = prevState;
 
   switch (action.type) {
+    case "SET_BOARD": {
+      newState = action.data;
+      break;
+    }
     case "UPDATE_BOARD_NAME": {
       newState = { ...prevState, title: action.data };
       break;
@@ -75,6 +83,6 @@ export function useBoardDetailReducer(prevState: Board, action: BoardDetailActio
       break;
     }
   }
-  saveBoard(newState);
+  // saveBoard(newState);
   return newState;
 }

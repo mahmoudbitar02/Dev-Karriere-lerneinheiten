@@ -16,3 +16,5 @@ export interface Task {
   description?: string;
   deadLine?: string;
 }
+
+export type UpdateBoard = Database["public"]["Tables"]["boards"]["Row"]; // oder so geht auch und ist besser --> export type UpdateBoard = Database["public"]["Tables"]["boards"]["Update"]
