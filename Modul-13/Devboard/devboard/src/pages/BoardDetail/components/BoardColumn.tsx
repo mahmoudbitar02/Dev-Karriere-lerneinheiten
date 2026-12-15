@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import TaskCard from "./TaskCard";
-import type { Task } from "@/types/board.type";
+import type { CreateTask, Task } from "@/types/board.type";
 import { useState } from "react";
 // import {
 //   Dialog,
@@ -35,7 +35,7 @@ function BoardColumn({
   tasks: Task[];
   draggedColumn: string | null;
   setDraggedColumn: (column: string | null) => void;
-  onAddTask: (task: Task) => void;
+  onAddTask: (task: CreateTask) => void;
   onDeleteTask: (task: Task) => void;
   handleEditTask: (task: Task) => void;
   onUpdateTaskStatus: (id: string, newColumn: "ToDo" | "Progress" | "Done") => void;
@@ -134,7 +134,16 @@ function BoardColumn({
           onSubmitUpdate={onAddTask}
           title="Neue Task erstellen"
           description="Erstelle eine neue Aufgabe für diese Spalte."
-          task={{ id: getRandomId(), title: "", description: "", column: title, deadLine: "" }}
+          task={{
+            id: getRandomId(),
+            title: "",
+            description: "",
+            column: title,
+            deadline: null,
+            assignedTo: null,
+            boardid: "",
+            created_at: new Date().toISOString(),
+          }}
         />
 
         {/* <Dialog>

@@ -37,10 +37,10 @@ function TaskDialog({
     const updatedTask: CreateTask = {
       title: taskTitle,
       description: taskDescription,
-      assignedTo: selectedPerson,
-      deadline: date?.toISOString() ?? "",
+      assignedTo: selectedPerson === " " ? null : selectedPerson,
+      deadline: date?.toISOString() ?? null,
       column: task.column,
-      boardid: "",
+      boardid: task.boardid ?? "",
     };
     onSubmitUpdate(updatedTask);
   }

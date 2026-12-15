@@ -1,4 +1,4 @@
-import type { Board, CreateTask, Task, UpdateBoard } from "../types/board.type";
+import type { Board, CreateTask, Task, UpdateBoard, UpdateTask } from "../types/board.type";
 import supabase from "./db";
 
 const LOCAL_STORAGE_BOARDS_KEY = "boards";
@@ -28,7 +28,7 @@ export async function getBoardById(id: string): Promise<Board | undefined> {
     console.error("Error fetching board:", error);
     return undefined;
   }
-  return board;
+  return board as Board;
 }
 
 export function saveBoards(boards: Board[]): void {
@@ -47,7 +47,7 @@ export async function insertBoard(board: Board): Promise<Board | null> {
     console.error("Error inserting board:", error);
     return null;
   }
-  return data;
+  return data as Board;
 }
 
 export async function deleteBoard(id: string): Promise<void> {
@@ -64,13 +64,22 @@ export async function updateBoard(id: string, board: UpdateBoard): Promise<Board
     console.error("Error updating board:", error);
     return null;
   }
-  return data;
+  return data as Board;
 }
 
 export async function insertTask(task: CreateTask): Promise<Task | null> {
   const { data, error } = await supabase.from("tasks").insert(task).select("*").single();
   if (error) {
     console.error("Error inserting task:", error);
+    throw error;
+  }
+  return data as Task;
+}
+
+export async function updateTask(id: string, task: UpdateTask): Promise<Task | null> {
+  const { data, error } = await supabase.from("tasks").update(task).eq("id", id).select("*").single();
+  if (error) {
+    console.error("Error updating task:", error);
     throw error;
   }
   return data as Task;

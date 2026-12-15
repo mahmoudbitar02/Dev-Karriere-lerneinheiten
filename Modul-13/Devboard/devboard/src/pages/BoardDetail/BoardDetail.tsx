@@ -4,9 +4,9 @@ import { ArrowLeft, Check, Pencil, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import BoardColumn from "./components/BoardColumn";
-import type { Board, Task, UpdateBoard } from "@/types/board.type";
+import type { Board, Task, UpdateBoard, UpdateTask, CreateTask } from "@/types/board.type";
 import { useReducer } from "react";
-import { getBoardById, insertTask, updateBoard } from "@/lib/api";
+import { getBoardById, insertTask, updateBoard, updateTask } from "@/lib/api";
 import { useBoardDetailReducer } from "@/hooks/boardDetailReducer";
 import TaskDialog from "./components/TaskDialog";
 
@@ -32,7 +32,7 @@ function BoardDetail() {
     return <div>Loading...</div>;
   }
 
-  async function handleAddTask(task: Task) {
+  async function handleAddTask(task: CreateTask) {
     try {
       const insertedTask = await insertTask({ ...task, boardid: board?.id ?? "" });
       if (insertedTask) {
@@ -56,13 +56,20 @@ function BoardDetail() {
     setEditTask(task);
   }
 
-  function handleUpdateTask(task: Task) {
-    dispatchBoard({ type: "UPDATE_TASK", data: task });
+  async function handleUpdateTask(task: UpdateTask) {
+    try {
+      const updatedTask = await updateTask(editTask?.id ?? "", task);
+      if (updatedTask) {
+        dispatchBoard({ type: "UPDATE_TASK", data: updatedTask });
+      }
+    } catch (error) {
+      console.error("Error updating task:", error);
+    }
   }
 
   function handleEditBoardTitle() {
     setIsEditBoardName(true);
-    setBoardName(board.title);
+    setBoardName(board?.title ?? "");
   }
 
   async function handleSubmitEditBoardTitle() {
@@ -90,7 +97,7 @@ function BoardDetail() {
     } else {
       return (
         <>
-          <h1 className="text-2xl font-bold">{board.title}</h1>
+          <h1 className="text-2xl font-bold">{board?.title}</h1>
           <Button variant="ghost" size="icon-lg" onClick={handleEditBoardTitle}>
             <Pencil className="size-4" />
           </Button>
@@ -114,7 +121,18 @@ function BoardDetail() {
         open={isEditTaskDialogOpen}
         handleOpenChange={setIsEditTaskDialogOpen}
         onSubmitUpdate={handleUpdateTask}
-        task={editTask ?? { id: "", title: "", description: "", column: "ToDo" }}
+        task={
+          editTask ?? {
+            id: "",
+            title: "",
+            description: "",
+            column: "ToDo",
+            deadline: null,
+            assignedTo: null,
+            boardid: board?.id ?? "",
+            created_at: new Date().toISOString(),
+          }
+        }
         title="Task bearbeiten"
         description="Ändere die Details der Aufgabe."
       />
