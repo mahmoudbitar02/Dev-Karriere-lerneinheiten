@@ -6,7 +6,7 @@ import { Link, useParams } from "react-router-dom";
 import BoardColumn from "./components/BoardColumn";
 import type { Board, Task, UpdateBoard, UpdateTask, CreateTask } from "@/types/board.type";
 import { useReducer } from "react";
-import { getBoardById, insertTask, updateBoard, updateTask } from "@/lib/api";
+import { deleteTask, getBoardById, insertTask, updateBoard, updateTask } from "@/lib/api";
 import { useBoardDetailReducer } from "@/hooks/boardDetailReducer";
 import TaskDialog from "./components/TaskDialog";
 
@@ -43,7 +43,12 @@ function BoardDetail() {
     }
   }
 
-  function handleDeleteTask(task: Task) {
+  async function handleDeleteTask(task: Task) {
+    try {
+      await deleteTask(task.id);
+    } catch (error) {
+      console.error("Error deleting task:", error);
+    }
     dispatchBoard({ type: "DELETE_TASK", data: task });
   }
 
