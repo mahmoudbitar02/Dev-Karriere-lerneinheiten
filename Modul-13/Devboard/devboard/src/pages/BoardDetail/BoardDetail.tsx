@@ -52,7 +52,12 @@ function BoardDetail() {
     dispatchBoard({ type: "DELETE_TASK", data: task });
   }
 
-  function handleUpdateTaskStatus(id: string, newColumn: "ToDo" | "Progress" | "Done") {
+  async function handleUpdateTaskStatus(id: string, newColumn: "ToDo" | "Progress" | "Done") {
+    try {
+      await updateTask(id, { column: newColumn });
+    } catch (error) {
+      console.error("Error updating task status:", error);
+    }
     dispatchBoard({ type: "UPDATE_TASK_STATUS", data: { id, newColumn } });
   }
 
