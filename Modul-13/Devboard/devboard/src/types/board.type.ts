@@ -9,6 +9,7 @@ export interface BoardLocalStorage {
 export type Board = Database["public"]["Tables"]["boards"]["Row"] & { tasks: Task[] };
 
 export type Task = Database["public"]["Tables"]["tasks"]["Row"] & { column: "ToDo" | "Progress" | "Done" };
+// export type Task = Database["public"]["Tables"]["tasks"]["Row"] & { column: "ToDo" | "Progress" | "Done" };
 
 export type CreateTask = Database["public"]["Tables"]["tasks"]["Insert"];
 export type UpdateTask = Database["public"]["Tables"]["tasks"]["Update"];
